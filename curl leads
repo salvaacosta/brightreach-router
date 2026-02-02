@@ -1,0 +1,494 @@
+# --- LOTE 1: FINTECH, LOGISTICS, SAAS, CONSTRUCCION, SALUD ---
+
+# 1. Sofia Rodriguez (Formato Estándar - Web)
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Sofia",
+    "last_name": "Rodriguez",
+    "email": "sofia.rodriguez@novafintech.com",
+    "company": "Nova Fintech",
+    "source": "Website_Form"
+  }'
+
+# 2. Lucas Mendez (Formato Latino - LinkedIn Ads)
+# Prueba: Normalizador debe mapear 'nombre' -> first_name y 'mail' -> email
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "nombre": "Lucas",
+    "apellido": "Mendez",
+    "mail": "lucas.mendez@greenlogistics.co",
+    "empresa": "Green Logistics",
+    "fuente": "LinkedIn_Ads"
+  }'
+
+# 3. Emma Davis (Formato Legacy - TechCrunch)
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "firstname": "Emma",
+    "lastname": "Davis",
+    "e_mail": "emma.davis@cloudscale.io",
+    "organization": "CloudScale",
+    "source": "TechCrunch_Article"
+  }'
+
+# 4. Javier Soto (Formato Mixto - Referral)
+# Prueba: 'correo' en vez de email
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Javier",
+    "last_name": "Soto",
+    "correo": "javier.soto@buildit.construction",
+    "business_name": "BuildIt Construction",
+    "source": "Partner_Referral"
+  }'
+
+# 5. Sarah Jenkins (Formato API - Webinar)
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "name": "Sarah",
+    "surname": "Jenkins",
+    "contact_email": "sarah.jenkins@medicareplus.org",
+    "company": "Medicare Plus",
+    "source": "Q1_Webinar"
+  }'
+
+# 6. DUPLICADO - Sofia Rodriguez (Re-ingreso por otra fuente)
+# PRUEBA CRÍTICA: Postgres NO debe crear fila nueva. Debe actualizar 'updated_at'.
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Sofia",
+    "last_name": "Rodriguez",
+    "email": "sofia.rodriguez@novafintech.com",
+    "company": "Nova Fintech Global",
+    "source": "Email_Retargeting"
+  }'
+  
+  # --- LOTE 2: IA, FASHION, ACERO, LEGAL, EDTECH ---
+
+# 7. Alex Chen (Formato Simplificado - Github)
+# Prueba: Enviamos "name" completo. Tu JS debería poner "Alex Chen" en first_name si es simple, 
+# o separarlo si es avanzado. Es una prueba de 'datos sucios'.
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "name": "Alex Chen",
+    "email": "alex.chen@nexusai.net",
+    "organization": "Nexus AI",
+    "source": "Github_Scrape"
+  }'
+
+# 8. Isabella Rossi (Formato Latino - Evento)
+# Prueba: Keys en español (nombre, apellido, mail).
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "nombre": "Isabella",
+    "apellido": "Rossi",
+    "mail": "isabella.rossi@fashionforward.it",
+    "empresa": "Fashion Forward",
+    "fuente": "Milan_Fashion_Week"
+  }'
+
+# 9. Hans Weber (Formato Estándar - Conferencia)
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Hans",
+    "last_name": "Weber",
+    "email": "hans.weber@deutschesteel.de",
+    "company_name": "Deutsche Steel AG",
+    "source": "Industry_Conference_Hamburg"
+  }'
+
+# 10. Michael Brown (Formato Legacy - Directorio)
+# Prueba: Keys antiguas (firstname, contact_email).
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "firstname": "Michael",
+    "lastname": "Brown",
+    "contact_email": "michael.brown@brownpartners.law",
+    "business_name": "Brown & Partners",
+    "source": "Legal_Directory"
+  }'
+
+# 11. Priya Patel (Variante Key - Cold Email)
+# Prueba: Key "e_mail".
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Priya",
+    "last_name": "Patel",
+    "e_mail": "priya.patel@edutechglobal.in",
+    "company": "EduTech Global",
+    "source": "Cold_Outreach_Campaign"
+  }'
+
+# 12. DUPLICADO - Hans Weber (Case Sensitivity Test)
+# PRUEBA CRÍTICA: Email en MAYÚSCULAS. El sistema debe normalizarlo y hacer Upsert.
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Hans",
+    "last_name": "Weber",
+    "email": "HANS.WEBER@DEUTSCHESTEEL.DE",
+    "company": "Deutsche Steel AG",
+    "source": "Manual_Correction"
+  }'
+  
+  # --- LOTE 3: AUTOMOTRIZ, CIBERSEGURIDAD, ENERGÍA, TURISMO, AGRO ---
+
+# 13. Hiroshi Tanaka (Formato Estándar - APAC Portal)
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Hiroshi",
+    "last_name": "Tanaka",
+    "email": "hiroshi.tanaka@autotech-japan.jp",
+    "company": "AutoTech Japan",
+    "source": "APAC_Partner_Portal"
+  }'
+
+# 14. Anna Kowalski (Prueba de Mayúsculas - Evento)
+# Prueba: Email en MAYÚSCULAS. El sistema debe convertirlo a "anna.kowalski@..."
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "firstname": "Anna",
+    "lastname": "Kowalski",
+    "email": "ANNA.KOWALSKI@SECURESYSTEMS.PL",
+    "organization": "Secure Systems",
+    "source": "CyberSec_Warsaw_Event"
+  }'
+
+# 15. Omar Farooq (Variante Key - Solar Summit)
+# Prueba: Key "contact_email" en lugar de email.
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Omar",
+    "last_name": "Farooq",
+    "contact_email": "omar.farooq@solarventures.ae",
+    "company_name": "Solar Ventures",
+    "source": "Dubai_Solar_Summit"
+  }'
+
+# 16. Julie Dubois (Formato Simple - Newsletter)
+# Prueba: Key "mail".
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "name": "Julie Dubois",
+    "mail": "julie.dubois@luxetravel.fr",
+    "company": "Luxe Travel",
+    "source": "Newsletter_Subscription"
+  }'
+
+# 17. Carlos Gomez (Ingreso Original - Expo)
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "nombre": "Carlos",
+    "apellido": "Gomez",
+    "email": "carlos.gomez@agrotech.com.ar",
+    "empresa": "AgroTech Solutions",
+    "fuente": "Agro_Expo_Rosario"
+  }'
+
+# 18. DUPLICADO - Carlos Gomez (Re-ingreso inmediato)
+# PRUEBA CRÍTICA: Mismo email, distinta fuente. Debe hacer UPDATE, no INSERT.
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Carlos",
+    "last_name": "Gomez",
+    "email": "carlos.gomez@agrotech.com.ar",
+    "company": "AgroTech Solutions LATAM",
+    "source": "Sales_Call_FollowUp"
+  }'
+  
+  # --- LOTE 4: MINERÍA, BIOTECH, FINTECH, LOGÍSTICA, GAMING ---
+
+# 19. Liam Connor (Formato Full Name - Expo)
+# Prueba: Solo enviamos "name". El script debe manejarlo.
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "name": "Liam Connor",
+    "email": "liam.connor@ozmining.com.au",
+    "organization": "Oz Mining Group",
+    "source": "Mining_Expo_Perth"
+  }'
+
+# 20. Sophie Martin (Formato Legacy - Paper)
+# Prueba: Keys "firstname", "surname", "e_mail".
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "firstname": "Sophie",
+    "surname": "Martin",
+    "e_mail": "sophie.martin@biogenix.ca",
+    "company": "BioGenix Labs",
+    "source": "Research_Paper_Download"
+  }'
+
+# 21. Tiago Silva (Prueba de Espacios Sucios - Formulario)
+# PRUEBA CRÍTICA: Email con espacios "  ...  ". El sistema debe limpiar y guardar sin espacios.
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "nombre": "Tiago",
+    "apellido": "Silva",
+    "mail": "  tiago.silva@pagamentox.com.br  ",
+    "empresa": "PagamentoX",
+    "fuente": "Web_Form_B"
+  }'
+
+# 22. Wei Zhang (Formato Estándar - LinkedIn)
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Wei",
+    "last_name": "Zhang",
+    "email": "wei.zhang@pacificlogistics.sg",
+    "company": "Pacific Logistics",
+    "source": "LinkedIn_InMail"
+  }'
+
+# 23. Erik Johansson (Variante Key - Foro)
+# Prueba: Key "contact_email" y "business_name".
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Erik",
+    "last_name": "Johansson",
+    "contact_email": "erik.johansson@nordicgames.se",
+    "business_name": "Nordic Games Studio",
+    "source": "GameDev_Forum"
+  }'
+
+# 24. DUPLICADO - Tiago Silva (Fuente distinta)
+# PRUEBA CRÍTICA: Upsert. Debe detectar que el email "tiago..." (limpio) ya existe.
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Tiago",
+    "last_name": "Silva",
+    "email": "tiago.silva@pagamentox.com.br",
+    "company_name": "PagamentoX Brazil",
+    "source": "Sales_Demo_Request"
+  }'
+  
+  # --- LOTE 5: PROPTECH, AUTOMOTRIZ, RETAIL, CONSULTORÍA, TELECOM ---
+
+# 25. David Miller (Formato Estándar - Web)
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "David",
+    "last_name": "Miller",
+    "email": "david.miller@estateflow.com",
+    "company": "EstateFlow",
+    "source": "Website_Contact_Form"
+  }'
+
+# 26. Klaus Schmidt (Variante Keys Alemanas/Mixtas - Partner)
+# Prueba: Key "firma" en lugar de company. Key "e-mail" con guion.
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Klaus",
+    "last_name": "Schmidt",
+    "e-mail": "klaus.schmidt@bavarianparts.de",
+    "firma": "Bavarian Parts GmbH",
+    "source": "Manufacturing_Partner_Network"
+  }'
+
+# 27. Chloe Wilson (Prueba de Metadata Extra - Ads)
+# PRUEBA: Enviamos campos UTM. El sistema debe ignorarlos en columnas, pero guardarlos en raw_data.
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "name": "Chloe Wilson",
+    "email": "chloe.wilson@pureorganics.co.uk",
+    "organization": "Pure Organics",
+    "source": "Instagram_Ads",
+    "utm_campaign": "winter_sale_2025",
+    "utm_medium": "social",
+    "ad_id": "123456789"
+  }'
+
+# 28. Ahmed Hassan (Formato Simple - LinkedIn)
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Ahmed",
+    "last_name": "Hassan",
+    "email": "ahmed.hassan@strataconsult.eg",
+    "company_name": "Strata Consult",
+    "source": "LinkedIn_Profile_Visit"
+  }'
+
+# 29. Maria Fernandez (Ingreso Original - Webinar)
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "nombre": "Maria",
+    "apellido": "Fernandez",
+    "mail": "maria.fernandez@telcomlatam.cl",
+    "empresa": "Telcom Latam",
+    "fuente": "5G_Tech_Webinar"
+  }'
+
+# 30. DUPLICADO - Maria Fernandez (Actualización por Venta)
+# PRUEBA CRÍTICA: El lead ya existe. Verificamos que no duplique y actualice metadata.
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Maria",
+    "last_name": "Fernandez",
+    "email": "maria.fernandez@telcomlatam.cl",
+    "company": "Telcom Latam Chile",
+    "source": "Direct_Sales_Contact"
+  }'
+
+# 31. Lars Nilsen (Head of Offshore - Norway)
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Lars",
+    "last_name": "Nilsen",
+    "email": "lars.nilsen@nordicwind.no",
+    "company": "Nordic Wind Power",
+    "source": "Energy_Summit_Oslo"
+  }'
+
+# 32. Kenji Yamamoto (VP Blockchain - Japan)
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Kenji",
+    "last_name": "Yamamoto",
+    "email": "kenji.yamamoto@neofinance.jp",
+    "company": "NeoFinance Group",
+    "source": "Fintech_Tokyo_Expo"
+  }'
+
+# 33. Monica Belli (CCO - Italy)
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Monica",
+    "last_name": "Belli",
+    "email": "monica.belli@streamvibe.it",
+    "company": "StreamVibe Media",
+    "source": "Media_World_Congress"
+  }'
+
+# 34. Robert Stone (Senior Engineer - USA)
+# Este debería dar puntaje bajo en cargo, pero alto en empresa (Enterprise)
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Robert",
+    "last_name": "Stone",
+    "email": "robert.stone@aerosystems.us",
+    "company": "AeroSystems Dynamics",
+    "source": "Engineering_Forum"
+  }'
+
+# 35. Felipe Costa (Export Director - Brazil)
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+  -H "Content-Type: application/json" \
+  -H "x-api-key: brightridge-secret-key-123" \
+  -d '{
+    "first_name": "Felipe",
+    "last_name": "Costa",
+    "email": "felipe.costa@tropicalfoods.br",
+    "company": "Tropical Foods S.A.",
+    "source": "Latam_Exports_Webinar"
+  }'
+  
+ curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+-H "Content-Type: application/json" \
+-d '{
+  "email": "amanda.chen@quantum-robotics.io",
+  "first_name": "Amanda",
+  "last_name": "Chen",
+  "title": "CEO & Co-Founder",
+  "company": "Quantum Robotics",
+  "source": "TechCrunch Event"
+}'
+
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+-H "Content-Type: application/json" \
+-d '{
+  "email": "jordan.wolf@global-logistics.com",
+  "first_name": "Jordan",
+  "last_name": "Wolf",
+  "title": "VP of Sales",
+  "company": "Global Logistics Inc",
+  "source": "Outbound Email"
+}'
+
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+-H "Content-Type: application/json" \
+-d '{
+  "email": "lucas.silva@soft-solutions.br",
+  "first_name": "Lucas",
+  "last_name": "Silva",
+  "title": "Product Manager",
+  "company": "Soft Solutions",
+  "source": "Website Demo"
+}'
+
+curl -X POST http://localhost:5678/webhook/br-ingest-lead \
+-H "Content-Type: application/json" \
+-d '{
+  "email": "kevin.gamer.99@hotmail.com",
+  "first_name": "Kevin",
+  "last_name": "Durant",
+  "title": "Student",
+  "company": "None",
+  "source": "Unknown"
+}' 

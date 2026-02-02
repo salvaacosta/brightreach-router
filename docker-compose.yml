@@ -1,0 +1,81 @@
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    ports:
+      - "5678:5678"
+    env_file:
+      - .env
+    environment:
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_USER}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_PASSWORD}
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - GENERIC_TIMEZONE=America/Argentina/Buenos_Aires
+      - NODE_FUNCTION_ALLOW_EXTERNAL=crypto
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto
+    volumes:
+      - ./data:/home/node/.n8n
+      - ./files:/files
+    restart: unless-stopped
+    networks:
+      - brightreach_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      apollo-mock:
+        condition: service_started
+
+  postgres:
+    image: postgres:16
+    restart: always
+    environment:
+      - POSTGRES_USER=n8n_user
+      - POSTGRES_PASSWORD=n8n_password_segura
+      - POSTGRES_DB=brightreach_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres_data:/var/lib/postgresql/data
+      - ./schema_v1_init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - brightreach_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U n8n_user -d brightreach_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:alpine
+    container_name: brightreach-router-redis
+    restart: always
+    networks:
+      - brightreach_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  apollo-mock:
+    build: ./apollo-mock
+    container_name: brightreach-apollo-mock
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - APOLLO_MOCK_API_KEY=brightridge-secret-key-123
+    volumes:
+      - ./apollo-mock:/usr/src/app
+      - /usr/src/app/node_modules
+    networks:
+      - brightreach_net
+
+networks:
+  brightreach_net:
+    driver: bridge

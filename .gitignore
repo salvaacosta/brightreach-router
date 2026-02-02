@@ -1,0 +1,21 @@
+# Environment Variables
+.env
+
+# Secrets & Keys
+secrets/
+*.key
+*.pem
+brightreach-router-*.json
+
+# Data storage
+postgres_data/
+n8n_data/
+data/
+files/
+
+# Node
+node_modules/
+npm-debug.log
+
+# System
+.DS_Store
